@@ -1,0 +1,84 @@
+// Spark Telcore Database ER Diagram
+digraph {
+	nodesep=1.5 rankdir=TB ranksep=1.5 splines=ortho
+	node [shape=plaintext]
+	title [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0">
+        <TR><TD><FONT POINT-SIZE="24" COLOR="#004E89"><B>⚡ SPARK TELCORE</B></FONT></TD></TR>
+        <TR><TD><FONT POINT-SIZE="16" COLOR="#FF6B35"><B>Database ER Diagram</B></FONT></TD></TR>
+        <TR><TD><FONT POINT-SIZE="10" COLOR="#666666">Generated: October 05, 2025</FONT></TD></TR>
+    </TABLE>>]
+	users [label=<<TABLE BORDER="2" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#004E89">
+        <TR><TD BGCOLOR="#004E89" COLSPAN="3"><FONT COLOR="white" POINT-SIZE="14"><B>👤 USERS</B></FONT></TD></TR>
+        <TR><TD BGCOLOR="#E8F4F8"><B>Column</B></TD><TD BGCOLOR="#E8F4F8"><B>Type</B></TD><TD BGCOLOR="#E8F4F8"><B>Constraint</B></TD></TR>
+        <TR><TD ALIGN="LEFT">🔑 id</TD><TD>INTEGER</TD><TD>PRIMARY KEY</TD></TR>
+        <TR><TD ALIGN="LEFT">username</TD><TD>VARCHAR(100)</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">password</TD><TD>VARCHAR(255)</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">is_admin</TD><TD>BOOLEAN</TD><TD>DEFAULT FALSE</TD></TR>
+    </TABLE>>]
+	products [label=<<TABLE BORDER="2" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#FF6B35">
+        <TR><TD BGCOLOR="#FF6B35" COLSPAN="3"><FONT COLOR="white" POINT-SIZE="14"><B>📦 PRODUCTS</B></FONT></TD></TR>
+        <TR><TD BGCOLOR="#FFE8E0"><B>Column</B></TD><TD BGCOLOR="#FFE8E0"><B>Type</B></TD><TD BGCOLOR="#FFE8E0"><B>Constraint</B></TD></TR>
+        <TR><TD ALIGN="LEFT">🔑 id</TD><TD>INTEGER</TD><TD>PRIMARY KEY</TD></TR>
+        <TR><TD ALIGN="LEFT">name</TD><TD>VARCHAR(100)</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">description</TD><TD>TEXT</TD><TD>NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">price</TD><TD>DECIMAL(10,2)</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">image</TD><TD>VARCHAR(255)</TD><TD>NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">category</TD><TD>VARCHAR(50)</TD><TD>NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">created_at</TD><TD>DATETIME</TD><TD>DEFAULT NOW</TD></TR>
+    </TABLE>>]
+	cart_items [label=<<TABLE BORDER="2" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#F7931E">
+        <TR><TD BGCOLOR="#F7931E" COLSPAN="3"><FONT COLOR="white" POINT-SIZE="14"><B>🛒 CART_ITEMS</B></FONT></TD></TR>
+        <TR><TD BGCOLOR="#FFF5E6"><B>Column</B></TD><TD BGCOLOR="#FFF5E6"><B>Type</B></TD><TD BGCOLOR="#FFF5E6"><B>Constraint</B></TD></TR>
+        <TR><TD ALIGN="LEFT">🔑 id</TD><TD>INTEGER</TD><TD>PRIMARY KEY</TD></TR>
+        <TR><TD ALIGN="LEFT">🔗 user_id</TD><TD>INTEGER</TD><TD>FOREIGN KEY (users)</TD></TR>
+        <TR><TD ALIGN="LEFT">session_id</TD><TD>VARCHAR(255)</TD><TD>NULL (for guests)</TD></TR>
+        <TR><TD ALIGN="LEFT">🔗 product_id</TD><TD>INTEGER</TD><TD>FOREIGN KEY (products)</TD></TR>
+        <TR><TD ALIGN="LEFT">quantity</TD><TD>INTEGER</TD><TD>DEFAULT 1</TD></TR>
+        <TR><TD ALIGN="LEFT">created_at</TD><TD>DATETIME</TD><TD>DEFAULT NOW</TD></TR>
+    </TABLE>>]
+	orders [label=<<TABLE BORDER="2" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#1B5E20">
+        <TR><TD BGCOLOR="#1B5E20" COLSPAN="3"><FONT COLOR="white" POINT-SIZE="14"><B>📋 ORDERS</B></FONT></TD></TR>
+        <TR><TD BGCOLOR="#E8F5E9"><B>Column</B></TD><TD BGCOLOR="#E8F5E9"><B>Type</B></TD><TD BGCOLOR="#E8F5E9"><B>Constraint</B></TD></TR>
+        <TR><TD ALIGN="LEFT">🔑 id</TD><TD>INTEGER</TD><TD>PRIMARY KEY</TD></TR>
+        <TR><TD ALIGN="LEFT">username</TD><TD>VARCHAR(50)</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">product_name</TD><TD>VARCHAR(100)</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">quantity</TD><TD>INTEGER</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">total_price</TD><TD>DECIMAL(10,2)</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">purchase_date</TD><TD>DATETIME</TD><TD>DEFAULT NOW</TD></TR>
+    </TABLE>>]
+	order_items [label=<<TABLE BORDER="2" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#388E3C">
+        <TR><TD BGCOLOR="#388E3C" COLSPAN="3"><FONT COLOR="white" POINT-SIZE="14"><B>📝 ORDER_ITEMS</B></FONT></TD></TR>
+        <TR><TD BGCOLOR="#E8F5E9"><B>Column</B></TD><TD BGCOLOR="#E8F5E9"><B>Type</B></TD><TD BGCOLOR="#E8F5E9"><B>Constraint</B></TD></TR>
+        <TR><TD ALIGN="LEFT">🔑 id</TD><TD>INTEGER</TD><TD>PRIMARY KEY</TD></TR>
+        <TR><TD ALIGN="LEFT">🔗 order_id</TD><TD>INTEGER</TD><TD>FOREIGN KEY (orders)</TD></TR>
+        <TR><TD ALIGN="LEFT">🔗 product_id</TD><TD>INTEGER</TD><TD>FOREIGN KEY (products)</TD></TR>
+        <TR><TD ALIGN="LEFT">quantity</TD><TD>INTEGER</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">price</TD><TD>DECIMAL(10,2)</TD><TD>NOT NULL</TD></TR>
+    </TABLE>>]
+	chat_logs [label=<<TABLE BORDER="2" CELLBORDER="1" CELLSPACING="0" CELLPADDING="8" COLOR="#6A1B9A">
+        <TR><TD BGCOLOR="#6A1B9A" COLSPAN="3"><FONT COLOR="white" POINT-SIZE="14"><B>💬 CHAT_LOGS</B></FONT></TD></TR>
+        <TR><TD BGCOLOR="#F3E5F5"><B>Column</B></TD><TD BGCOLOR="#F3E5F5"><B>Type</B></TD><TD BGCOLOR="#F3E5F5"><B>Constraint</B></TD></TR>
+        <TR><TD ALIGN="LEFT">🔑 id</TD><TD>INTEGER</TD><TD>PRIMARY KEY</TD></TR>
+        <TR><TD ALIGN="LEFT">🔗 user_id</TD><TD>INTEGER</TD><TD>FOREIGN KEY (users)</TD></TR>
+        <TR><TD ALIGN="LEFT">query</TD><TD>TEXT</TD><TD>NOT NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">bot_response</TD><TD>TEXT</TD><TD>NULL</TD></TR>
+        <TR><TD ALIGN="LEFT">created_at</TD><TD>DATETIME</TD><TD>DEFAULT NOW</TD></TR>
+    </TABLE>>]
+	users -> cart_items [label="  1:N  " color="#004E89" fontcolor="#004E89" fontsize=11 headlabel="  many  " penwidth=2.5 style=solid taillabel="  one  "]
+	users -> chat_logs [label="  1:N  " color="#004E89" fontcolor="#004E89" fontsize=11 penwidth=2.5 style=solid]
+	products -> cart_items [label="  1:N  " color="#FF6B35" fontcolor="#FF6B35" fontsize=11 headlabel="  many  " penwidth=2.5 style=solid taillabel="  one  "]
+	products -> order_items [label="  1:N  " color="#FF6B35" fontcolor="#FF6B35" fontsize=11 penwidth=2.5 style=solid]
+	orders -> order_items [label="  1:N  " color="#1B5E20" fontcolor="#1B5E20" fontsize=11 headlabel="  many  " penwidth=2.5 style=solid taillabel="  one  "]
+	legend [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="5" CELLPADDING="8" COLOR="#333333">
+        <TR><TD BGCOLOR="#F5F5F5" COLSPAN="2"><FONT POINT-SIZE="12"><B>📖 LEGEND</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">🔑</TD><TD ALIGN="LEFT">Primary Key</TD></TR>
+        <TR><TD ALIGN="LEFT">🔗</TD><TD ALIGN="LEFT">Foreign Key</TD></TR>
+        <TR><TD ALIGN="LEFT">1:N</TD><TD ALIGN="LEFT">One-to-Many Relationship</TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#E8F4F8">Blue</TD><TD ALIGN="LEFT">User-related tables</TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#FFE8E0">Orange</TD><TD ALIGN="LEFT">Product-related tables</TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#E8F5E9">Green</TD><TD ALIGN="LEFT">Order-related tables</TD></TR>
+        <TR><TD ALIGN="LEFT" BGCOLOR="#F3E5F5">Purple</TD><TD ALIGN="LEFT">Chat-related tables</TD></TR>
+    </TABLE>>]
+	title -> users [style=invis]
+	title -> products [style=invis]
+}

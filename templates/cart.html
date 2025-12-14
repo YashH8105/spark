@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart - Spark Telcore{% endblock %}
+
+{% block content %}
+<section class="cart-section">
+    <div class="container">
+        <h1 class="page-title">Shopping Cart</h1>
+        
+        {% if cart_items %}
+        <div class="cart-content">
+            <div class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-item">
+                    {% if item.image and item.image.startswith('http') %}
+                    <img src="{{ item.image }}" alt="{{ item.name }}" onerror="this.src='https://via.placeholder.com/100x100/4f46e5/ffffff?text=No+Image'">
+                    {% else %}
+                    <img src="https://via.placeholder.com/100x100/4f46e5/ffffff?text=No+Image" alt="{{ item.name }}">
+                    {% endif %}
+                    <div class="cart-item-info">
+                        <h3>{{ item.name }}</h3>
+                        <p class="cart-item-category">{{ item.category }}</p>
+                        <p class="cart-item-price">₹{{ "%.2f"|format(item.price) }}</p>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <label>Quantity:</label>
+                        <div class="quantity-controls">
+                            <button onclick="updateCartQuantity({{ item.id }}, {{ item.quantity - 1 }})">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <input type="number" value="{{ item.quantity }}" min="1" readonly>
+                            <button onclick="updateCartQuantity({{ item.id }}, {{ item.quantity + 1 }})">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="cart-item-total">
+                        <p class="cart-item-subtotal">₹{{ "%.2f"|format(item.subtotal) }}</p>
+                    </div>
+                    <button class="cart-item-remove" onclick="removeFromCart({{ item.id }})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="cart-summary">
+                <h2>Order Summary</h2>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>₹{{ "%.2f"|format(total) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping:</span>
+                    <span>{% if total >= 2000 %}FREE{% else %}₹99{% endif %}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax:</span>
+                    <span>₹{{ "%.2f"|format(total * 0.18) }}</span>
+                </div>
+                <hr>
+                <div class="summary-row summary-total">
+                    <span>Total:</span>
+                    <span>₹{{ "%.2f"|format(total + (0 if total >= 2000 else 99) + total * 0.18) }}</span>
+                </div>
+                <button class="btn btn-primary btn-large" onclick="proceedToCheckout()">
+                    <i class="fas fa-check-circle"></i> Place Order (Cash on Delivery)
+                </button>
+                <a href="/" class="btn btn-secondary btn-large">Continue Shopping</a>
+                
+                {% if total < 2000 %}
+                <div class="shipping-notice">
+                    <i class="fas fa-truck"></i>
+                    Add ₹{{ "%.2f"|format(2000 - total) }} more for FREE shipping!
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <i class="fas fa-shopping-cart"></i>
+            <h2>Your cart is empty</h2>
+            <p>Looks like you haven't added anything to your cart yet.</p>
+            <a href="/" class="btn btn-primary">Start Shopping</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function proceedToCheckout() {
+    if (confirm('Place your order with Cash on Delivery (COD)?\n\nYour order will be confirmed and delivered to your address.')) {
+        // Get username or use guest
+        const username = prompt('Enter your name for the order:', 'Guest');
+        
+        if (!username) {
+            alert('Name is required to place the order.');
+            return;
+        }
+        
+        // Place order via API
+        fetch('/api/checkout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                username: username,
+                payment_method: 'COD'
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Order placed successfully!\n\n' + 
+                      'Order Details:\n' +
+                      '- Order ID: #' + data.order_ids.join(', #') + '\n' +
+                      '- Payment: Cash on Delivery\n' +
+                      '- Total: ₹' + data.total.toFixed(2) + '\n\n' +
+                      'Thank you for shopping with Spark Telcore!');
+                window.location.href = '/';
+            } else {
+                alert('Failed to place order: ' + (data.message || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while placing the order. Please try again.');
+        });
+    }
+}
+
+function updateCartQuantity(productId, quantity) {
+    if (quantity < 1) {
+        removeFromCart(productId);
+        return;
+    }
+    
+    fetch('/api/cart/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            product_id: productId,
+            quantity: quantity
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        }
+    })
+    .catch(error => console.error('Error:', error));
+}
+</script>
+{% endblock %}

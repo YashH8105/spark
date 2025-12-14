@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Spark Telcore{% endblock %}
+
+{% block content %}
+<section class="product-detail-section">
+    <div class="container">
+        <a href="/" class="back-link"><i class="fas fa-arrow-left"></i> Back to Products</a>
+        
+        <div class="product-detail">
+            <div class="product-detail-image">
+                {% if product.image and product.image.startswith('http') %}
+                <img src="{{ product.image }}" alt="{{ product.name }}" onerror="this.src='https://via.placeholder.com/600x600/4f46e5/ffffff?text={{ product.name[:30] }}'">
+                {% else %}
+                <img src="https://via.placeholder.com/600x600/4f46e5/ffffff?text={{ product.name[:30] }}" alt="{{ product.name }}">
+                {% endif %}
+            </div>
+            
+            <div class="product-detail-info">
+                <span class="product-category">{{ product.category }}</span>
+                <h1>{{ product.name }}</h1>
+                <div class="product-rating">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                    <span>(4.5/5 - 128 reviews)</span>
+                </div>
+                
+                <p class="product-detail-description">{{ product.description }}</p>
+                
+                <div class="product-features">
+                    <h3>Features:</h3>
+                    <ul>
+                        <li><i class="fas fa-check"></i> High quality materials</li>
+                        <li><i class="fas fa-check"></i> Latest technology</li>
+                        <li><i class="fas fa-check"></i> 1-year warranty</li>
+                        <li><i class="fas fa-check"></i> Free shipping available</li>
+                    </ul>
+                </div>
+                
+                <div class="product-price-section">
+                    <span class="product-price-large">₹{{ "%.2f"|format(product.price) }}</span>
+                </div>
+                
+                <div class="product-actions">
+                    <div class="quantity-selector">
+                        <button onclick="decreaseQuantity()"><i class="fas fa-minus"></i></button>
+                        <input type="number" id="quantity" value="1" min="1" max="10">
+                        <button onclick="increaseQuantity()"><i class="fas fa-plus"></i></button>
+                    </div>
+                    <button class="btn btn-primary btn-large" onclick="addToCartWithQuantity({{ product.id }})">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+                
+                <div class="product-meta">
+                    <p><i class="fas fa-truck"></i> Free shipping on orders over ₹2000</p>
+                    <p><i class="fas fa-shield-alt"></i> 30-day money-back guarantee</p>
+                    <p><i class="fas fa-box"></i> In stock and ready to ship</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function increaseQuantity() {
+    const input = document.getElementById('quantity');
+    const currentValue = parseInt(input.value);
+    if (currentValue < 10) {
+        input.value = currentValue + 1;
+    }
+}
+
+function decreaseQuantity() {
+    const input = document.getElementById('quantity');
+    const currentValue = parseInt(input.value);
+    if (currentValue > 1) {
+        input.value = currentValue - 1;
+    }
+}
+
+function addToCartWithQuantity(productId) {
+    const quantity = parseInt(document.getElementById('quantity').value);
+    addToCart(productId, quantity);
+}
+</script>
+{% endblock %}

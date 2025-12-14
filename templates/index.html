@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Spark Telcore - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <h1>Welcome to Spark Telcore</h1>
+            <p>Discover amazing products at unbeatable prices</p>
+            <a href="#products" class="btn btn-primary">Shop Now</a>
+        </div>
+    </div>
+</section>
+
+<!-- Products Section -->
+<section class="products-section" id="products">
+    <div class="container">
+        <h2 class="section-title">Featured Products</h2>
+        
+        <!-- Category Filter -->
+        <div class="category-filter">
+            <button class="filter-btn active" onclick="filterProducts('all')">All</button>
+            <button class="filter-btn" onclick="filterProducts('Electronics')">Electronics</button>
+            <button class="filter-btn" onclick="filterProducts('Accessories')">Accessories</button>
+        </div>
+        
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card" data-category="{{ product.category }}">
+                <div class="product-image">
+                    {% if product.image and product.image.startswith('http') %}
+                    <img src="{{ product.image }}" alt="{{ product.name }}" onerror="this.src='https://via.placeholder.com/400x250/4f46e5/ffffff?text={{ product.name[:20] }}'">
+                    {% else %}
+                    <img src="https://via.placeholder.com/400x250/4f46e5/ffffff?text={{ product.name[:20] }}" alt="{{ product.name }}">
+                    {% endif %}
+                    <div class="product-overlay">
+                        <a href="/product/{{ product.id }}" class="btn btn-secondary">View Details</a>
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <p class="product-category">{{ product.category }}</p>
+                    <p class="product-description">{{ product.description }}</p>
+                    <div class="product-footer">
+                        <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+                        <button class="btn btn-primary btn-sm" onclick="addToCart({{ product.id }})">
+                            <i class="fas fa-cart-plus"></i> Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-shipping-fast"></i>
+                <h3>Free Shipping</h3>
+                <p>On orders over ₹2000</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-undo"></i>
+                <h3>30-Day Returns</h3>
+                <p>Hassle-free returns</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-lock"></i>
+                <h3>Secure Payment</h3>
+                <p>100% secure transactions</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-headset"></i>
+                <h3>24/7 Support</h3>
+                <p>We're here to help</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="about-section" id="about">
+    <div class="container">
+        <h2 class="section-title">About Spark Telcore</h2>
+        <div class="about-content">
+            <p>Spark Telcore is your trusted online shopping destination for quality electronics and accessories. We pride ourselves on offering the best products at competitive prices, with exceptional customer service.</p>
+            <p>Our mission is to make online shopping easy, enjoyable, and accessible to everyone. Try our AI-powered shopping assistant for personalized recommendations!</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
